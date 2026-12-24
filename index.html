@@ -88,8 +88,8 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
     </div>
   </details>
   <div class="grid" id="grid"></div>
-  <p class="legend" id="legend">Toca una habitación para pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
-  <footer class="credit"><p>Diseñado por <b>Eduardo Omerovic</b></p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p></footer>
+  <p class="legend" id="legend">Toca una habitación para cambiarle el nombre, pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
+  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p></footer>
 </main>
 
 <style>
@@ -134,15 +134,10 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.rooms))S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-const DEV={GN:'Gafas nasales',BF:'Mascarilla bajo flujo',AF:'Mascarilla alto flujo'};
 const FLOWS=['0,5','1','1,5','2','2,5','3','3,5','4','4,5','5','5,5','6','7','8','9','10','11','12','13','14','15'];
 const flN=v=>parseFloat(String(v??'').replace(',','.'));
-const o2Tag=r=>r.libre||!r.o2?'':r.o2+(r.fl||'');
-function fio(r){const L=flN(r.fl);
-  if(r.o2==='GN'){if(isNaN(L))return '—';if(L>6)return '≈ 44 % (máx. 6 l)';return '≈ '+Math.round(21+4*L)+' %'}
-  if(r.o2==='AF')return 'Según válvula';
-  if(r.o2==='BF'){if(isNaN(L))return '—';if(L<5)return 'Mín. 5 l/min';return '≈ '+(L<6?40:L<7?50:60)+' %'}
-  return '—'}
+const o2Tag=r=>r.libre||!r.fl?'':'O₂ '+r.fl+' l';
+
 
 const MT={iv:'IV',aer:'Aerosol',oral:'Oral'},SH={iv:'IV',aer:'A',oral:'O'};
 const mEnd=it=>it.ini+it.dur*60000;
@@ -164,12 +159,10 @@ let cur=null;
 function mItem(it,j){const fin=isFin(it);
   return `<div class="mit${fin?' fin':''}"><div class="mt"><span>${MT[it.t]}${it.dur?' · '+it.dur+' min':''}</span>${it.dur?`<b class="cd" data-end="${mEnd(it)}" data-fl="${finL(it)}">${fin?finL(it):mmss(mLeft(it))}</b>`:''}<button class="btn x" data-del="${j}" aria-label="Quitar">×</button></div>
    ${it.dur?(fin?`<button class="btn p" data-del="${j}">${it.t==='oral'?'Hecho':'Retirada'}</button>`:''):`<span class="lab">Minutos</span><div class="durs">${[10,15,20,30,40,50,60].map(m=>`<button class="c" data-dur="${j}:${m}" aria-label="${m} minutos">${m}</button>`).join('')}</div>`}</div>`}
-function drawDlg(){const r=S.rooms[cur],gn=r.o2==='GN';
+function drawDlg(){const r=S.rooms[cur];
   $('mTitle').textContent='Hab. '+(r.label||'—');
-  $('mBody').innerHTML=`<button class="c" data-libre aria-pressed="${r.libre}">Cama libre</button>`+(r.libre?'':`
-   <h3>Oxigenoterapia pautada</h3>
-   <div class="g3">${Object.entries(DEV).map(([k,l])=>`<button class="c" data-o2="${k}" aria-pressed="${r.o2===k}">${l}</button>`).join('')}</div>
-   <div class="two"><label class="f">Flujo (l/min)<select id="fl"${r.o2?'':' disabled'}><option value="">—</option>${FLOWS.map(o=>`<option value="${o}"${r.fl===o?' selected':''}${gn&&flN(o)>6?' disabled':''}>${o} l/min</option>`).join('')}</select></label><div class="f">FiO₂ estimada<div class="fio">${fio(r)}</div></div></div>
+  $('mBody').innerHTML=`<div class="two"><label class="f">Nombre de la habitación<input id="rn" autocomplete="off" value="${esc(r.label)}"></label><button class="c" data-libre aria-pressed="${r.libre}">Cama libre</button></div>`+(r.libre?'':`
+   <label class="f">Oxigenoterapia pautada (flujo)<select id="fl"><option value="">Sin oxígeno</option>${FLOWS.map(o=>`<option value="${o}"${r.fl===o?' selected':''}>${o} l/min</option>`).join('')}</select></label>
    <h3>Medicación</h3>
    <div class="g3"><button class="btn" data-add="iv">+ IV</button><button class="btn" data-add="oral">+ Oral</button><button class="btn" data-add="aer">+ Aerosol</button></div>
    ${r.mt.map(mItem).join('')}`)}
@@ -198,20 +191,20 @@ function ask(t,fn,ok){$('askT').textContent=t;$('askOk').textContent=ok||'Seguir
 $('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openDlg(+b.dataset.i)};
 $('mClose').onclick=closeDlg;
 $('mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg'){closeDlg();return}
-  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-o2],[data-add],[data-dur],[data-del]');if(!t)return;
-  if(t.dataset.libre!==undefined){if(!r.libre&&r.mt.length)return ask('Esta habitación tiene medicación en curso. ¿Marcarla como libre y quitarla?',()=>{r.libre=true;r.mt=[];r.o2='';r.fl='';save();drawDlg()},'Marcar libre');r.libre=!r.libre;if(r.libre){r.o2='';r.fl=''}}
-  if(t.dataset.o2){r.o2=r.o2===t.dataset.o2?'':t.dataset.o2;if(!r.o2)r.fl=''}
+  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-add],[data-dur],[data-del]');if(!t)return;
+  if(t.dataset.libre!==undefined){if(!r.libre&&r.mt.length)return ask('Esta habitación tiene medicación en curso. ¿Marcarla como libre y quitarla?',()=>{r.libre=true;r.mt=[];r.fl='';save();drawDlg()},'Marcar libre');r.libre=!r.libre;if(r.libre)r.fl=''}
   if(t.dataset.add)r.mt.push({t:t.dataset.add,ini:0,dur:0});
   if(t.dataset.dur){const[j,m]=t.dataset.dur.split(':').map(Number);Object.assign(r.mt[j],{dur:m,ini:Date.now(),rang:false})}
   if(t.dataset.del!==undefined)r.mt.splice(+t.dataset.del,1);
   save();drawDlg()});
-$('mdlg').addEventListener('change',e=>{if(e.target.id==='fl'&&cur!==null){S.rooms[cur].fl=e.target.value;save();drawDlg()}});
+$('mdlg').addEventListener('change',e=>{if(e.target.id==='fl'&&cur!==null){S.rooms[cur].fl=e.target.value;save()}});
+$('mdlg').addEventListener('input',e=>{if(e.target.id==='rn'&&cur!==null){S.rooms[cur].label=e.target.value.trim();$('mTitle').textContent='Hab. '+(S.rooms[cur].label||'—');save()}});
 
 $('numerar').onclick=()=>{const a=parseInt($('nDesde').value,10),z=parseInt($('nHasta').value,10);
   if(isNaN(a)||isNaN(z)||z<a)return toast('Escribe el primer y el último número (el último mayor o igual).');
   const n=z-a+1;if(n>40)return toast('Como máximo 40 habitaciones.');
   const go=()=>{while(S.rooms.length<n)S.rooms.push({label:'',libre:false,o2:'',fl:'',mt:[]});S.rooms.length=n;S.rooms.forEach((r,i)=>r.label=String(a+i));save();draw();$('nDesde').value='';$('nHasta').value='';toast(`Habitaciones ${a} a ${z}.`)};
-  const used=S.rooms.filter(r=>r.mt.length||r.o2||r.libre).length;
+  const used=S.rooms.filter(r=>r.mt.length||r.fl||r.libre).length;
   if(used)return ask(`Hay ${used} habitación(es) con datos. Al numerar, los datos se quedan en la misma casilla con el número nuevo. ¿Seguir?`,go,'Numerar');go()};
 $('addRoom').onclick=()=>{const n=parseInt(S.rooms.at(-1)?.label,10);S.rooms.push({label:isNaN(n)?'':String(n+1),libre:false,o2:'',fl:'',mt:[]});save();draw()};
 $('delRoom').onclick=()=>{if(S.rooms.length>1){S.rooms.pop();save();draw()}};
