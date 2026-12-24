@@ -176,14 +176,21 @@ function drawDlg(){const r=S.rooms[cur],gn=r.o2==='GN';
 function openDlg(i){cur=i;drawDlg();$('mdlg').classList.remove('hide')}
 function closeDlg(){cur=null;$('mdlg').classList.add('hide');draw()}
 
-let AC=null;
-function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
-function chime(){const a=audio();if(!a)return;const t0=a.currentTime+0.05;
-  [[0,1318.5],[0.45,1046.5]].forEach(([dt,f])=>[[1,1],[2.76,.35],[5.4,.15]].forEach(([k,g])=>{
-    const o=a.createOscillator(),v=a.createGain();o.type='sine';o.frequency.value=f*k;
-    v.gain.setValueAtTime(0.0001,t0+dt);v.gain.exponentialRampToValueAtTime(0.4*g,t0+dt+0.01);v.gain.exponentialRampToValueAtTime(0.0001,t0+dt+1.8);
-    o.connect(v);v.connect(a.destination);o.start(t0+dt);o.stop(t0+dt+1.9)}))}
-document.addEventListener('pointerdown',()=>audio(),{passive:true});
+/* Campanilla: se genera un WAV y se reproduce con <audio>, que en iPhone suena aunque Web Audio quede silenciado */
+function chimeWav(){const sr=22050,n=Math.floor(sr*2.4),d=new Float32Array(n);
+  [[0,1318.5],[0.45,1046.5]].forEach(([dt,f])=>[[1,1],[2.76,.35],[5.4,.15]].forEach(([k,g])=>{const s0=Math.floor(dt*sr);
+    for(let i=s0;i<n;i++){const t=(i-s0)/sr,env=t<0.01?t/0.01:Math.exp(-(t-0.01)*3.2);d[i]+=0.32*g*env*Math.sin(2*Math.PI*f*k*t)}}));
+  const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,str)=>[...str].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+let SND=null,unlocked=false;
+try{SND=new Audio(chimeWav());SND.preload='auto'}catch(e){}
+function session(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+function unlock(){if(unlocked||!SND)return;session();SND.muted=true;const p=SND.play();if(p&&p.then)p.then(()=>{SND.pause();SND.currentTime=0;SND.muted=false;unlocked=true}).catch(()=>{SND.muted=false})}
+function chime(){if(!SND)return;session();try{SND.pause();SND.currentTime=0;SND.muted=false;const p=SND.play();if(p&&p.catch)p.catch(()=>toast('Toca la pantalla una vez para activar el sonido.'))}catch(e){}}
+document.addEventListener('pointerdown',unlock,{passive:true});
 
 let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('hide'),3500)}
 function ask(t,fn,ok){$('askT').textContent=t;$('askOk').textContent=ok||'Seguir';$('ask').classList.remove('hide');$('askOk').onclick=()=>{$('ask').classList.add('hide');fn()};$('askNo').onclick=()=>$('ask').classList.add('hide')}
