@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TurnOK Medicación</title>
+<meta name="claude:search" content="Panel de habitaciones para la ronda de medicación de enfermería en el móvil. Cada habitación muestra la oxigenoterapia pautada y temporizadores de cuenta atrás para medicación IV, oral y aerosoles, con campanilla al terminar. Se numeran las habitaciones por rango y se marcan camas libres. Parecido a un tablero de temporizadores de planta.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TurnOK Med">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0a6c74">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--h:46px;color-scheme:light dark;--bg:light-dark(#f4f7f8,#0d1719);--card:light-dark(#fff,#152326);--ink:light-dark(#10201f,#e6f0f0);--mute:light-dark(#5b6d6e,#93a8a9);--line:light-dark(#d5e0e1,#2a3d40);--ac:light-dark(#0a6c74,#5cc6cf);--acs:light-dark(#dff1f2,#163b3f);--al:light-dark(#b3261e,#ff8a80);--als:light-dark(#fde7e5,#3d1c1a);--yl:light-dark(#fff3c4,#3a3110);--yb:light-dark(#d9a400,#d8b04a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2{margin:0;line-height:1.1}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+.hide{display:none!important}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;min-height:var(--h);font-weight:700;line-height:1.2}
+.btn.p{background:var(--ac);border-color:var(--ac);color:light-dark(#fff,#062326)}
+.btn.d{color:var(--al)}
+.btn.x{flex:none;width:var(--h);padding:0;font-size:22px;color:var(--al)}
+.c{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:var(--h);padding:6px 10px;font-weight:700;line-height:1.2}
+.c[aria-pressed=true]{background:var(--acs);border-color:var(--ac)}
+.c:disabled{opacity:.35}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.f input,.f select{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:var(--h);width:100%}
+.lab{font-size:13px;color:var(--mute)}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ac);color:light-dark(#fff,#062326);padding:14px 0 12px}
+header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:21px;flex:1 1 180px}
+.brand b{background:light-dark(#fff,#062326);color:var(--ac);border-radius:6px;padding:0 5px;margin-left:2px;font-weight:900}
+header small{display:block;font-size:13px;opacity:.85;font-weight:400;margin-top:6px}
+header .btn{background:transparent;color:inherit;border-color:currentColor}
+</style>
+<header><div class="wrap">
+  <h1><span class="brand">Turn<b>OK</b></span> Medicación<small id="sub">Sin habitaciones numeradas</small></h1>
+  <button class="btn" id="test">Probar sonido</button>
+</div></header>
+
+<style>
+.setup{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.setup summary{padding:12px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.num{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:0 14px 12px}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:6px 0}
+.room{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px;text-align:left;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.room b{font-size:20px}
+.room>span{font-size:13px;color:var(--mute)}
+.room.libre{opacity:.45;border-style:dashed}
+.room.fin{border-color:var(--al);background:var(--als)}
+.credit{border-top:1px solid var(--line);margin:20px 0 0;padding:16px 0 8px;text-align:center;color:var(--mute);font-size:14px}
+.credit p{margin:0 0 6px}.credit b{color:var(--ink)}.credit .small{font-size:12px}
+.tg{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;align-self:flex-start;background:light-dark(#e3f0fb,#14283a);color:light-dark(#0c4a7a,#9ccbf0);border:1px solid light-dark(#9cc4e8,#2f5a80)}
+.mtg{font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac);background:var(--acs);border-radius:6px;padding:2px 6px;align-self:flex-start}
+.mtg.fin{color:#fff;background:var(--al)}
+</style>
+<main class="wrap">
+  <details class="setup" id="setup">
+    <summary>Habitaciones</summary>
+    <div class="num">
+      <label class="f">Desde<input id="nDesde" inputmode="numeric" autocomplete="off" placeholder="p. ej. 322"></label>
+      <label class="f">Hasta<input id="nHasta" inputmode="numeric" autocomplete="off" placeholder="p. ej. 337"></label>
+      <button class="btn p" id="numerar">Numerar</button>
+    </div>
+    <div class="rowb">
+      <button class="btn" id="addRoom">+ Añadir</button>
+      <button class="btn" id="delRoom">− Quitar la última</button>
+      <button class="btn d" id="reset">Reiniciar temporizadores</button>
+      <button class="btn d" id="clearAll">Borrar todo</button>
+    </div>
+  </details>
+  <div class="grid" id="grid"></div>
+  <p class="legend" id="legend">Toca una habitación para pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
+  <footer class="credit"><p>Diseñado por <b>Eduardo Omerovic</b></p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p></footer>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
+.box{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.box h2{font-size:20px}
+.box h3{margin:4px 0 0;font-size:15px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fio{height:var(--h);display:flex;align-items:center;padding:0 12px;border:1px dashed var(--line);border-radius:10px;font-weight:700;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+.mit{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.mit .mt{display:flex;align-items:center;gap:8px}
+.mit .mt span{flex:1;font-weight:700}
+.mit .cd{font-size:22px;font-variant-numeric:tabular-nums}
+.mit.fin{border-color:var(--al);background:var(--als)}
+.mit.fin .cd{color:var(--al)}
+.durs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.durs .c{padding:0}
+.act{display:flex;gap:8px;position:sticky;bottom:-16px;background:var(--card);padding:8px 0}
+.act .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;z-index:40;max-width:92vw}
+</style>
+<div class="dlg hide" id="mdlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box">
+  <h2 id="mTitle"></h2>
+  <div id="mBody" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div class="act"><button class="btn p" id="mClose">Listo</button></div>
+</div></div>
+<div class="dlg hide" id="ask" role="alertdialog" aria-modal="true"><div class="box">
+  <p id="askT" style="margin:0"></p>
+  <div class="act"><button class="btn d" id="askOk">Seguir</button><button class="btn" id="askNo">Cancelar</button></div>
+</div></div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='turnok-med-v1';
+const fresh=()=>({rooms:Array.from({length:12},(_,i)=>({label:String(i+1),libre:false,o2:'',fl:'',mt:[]}))});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.rooms))S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const DEV={GN:'Gafas nasales',BF:'Mascarilla bajo flujo',AF:'Mascarilla alto flujo'};
+const FLOWS=['0,5','1','1,5','2','2,5','3','3,5','4','4,5','5','5,5','6','7','8','9','10','11','12','13','14','15'];
+const flN=v=>parseFloat(String(v??'').replace(',','.'));
+const o2Tag=r=>r.libre||!r.o2?'':r.o2+(r.fl||'');
+function fio(r){const L=flN(r.fl);
+  if(r.o2==='GN'){if(isNaN(L))return '—';if(L>6)return '≈ 44 % (máx. 6 l)';return '≈ '+Math.round(21+4*L)+' %'}
+  if(r.o2==='AF')return 'Según válvula';
+  if(r.o2==='BF'){if(isNaN(L))return '—';if(L<5)return 'Mín. 5 l/min';return '≈ '+(L<6?40:L<7?50:60)+' %'}
+  return '—'}
+
+const MT={iv:'IV',aer:'Aerosol',oral:'Oral'},SH={iv:'IV',aer:'A',oral:'O'};
+const mEnd=it=>it.ini+it.dur*60000;
+const mLeft=it=>it.dur&&it.ini?mEnd(it)-Date.now():null;
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const isFin=it=>{const l=mLeft(it);return l!==null&&l<=0};
+const finL=it=>it.t==='oral'?'Listo':'Retirar';
+
+function mTag(it){const fin=isFin(it);return `<em class="mtg${fin?' fin':''}"${it.dur?` data-end="${mEnd(it)}" data-l="${SH[it.t]}" data-fl="${finL(it)}"`:''}>${SH[it.t]} ${it.dur?(fin?finL(it):mmss(mLeft(it))):'—'}</em>`}
+function draw(){
+  const R=S.rooms.map((r,i)=>[r,i]).sort((a,b)=>(a[0].libre?1:0)-(b[0].libre?1:0));
+  $('grid').innerHTML=R.map(([r,i])=>{const fin=r.mt.some(isFin),t=o2Tag(r);
+    return `<button class="room${r.libre?' libre':''}${fin&&!r.libre?' fin':''}" data-i="${i}" aria-label="Habitación ${esc(r.label)}"><b>${esc(r.label)||'—'}</b>${t?`<em class="tg">${esc(t)}</em>`:''}${r.libre?'<span>Libre</span>':r.mt.length?r.mt.map(mTag).join(''):'<span>Sin medicación</span>'}</button>`}).join('');
+  const ls=S.rooms.map(r=>parseInt(r.label,10)).filter(n=>!isNaN(n));
+  $('sub').textContent=S.rooms.length+' habitaciones'+(ls.length?' · '+Math.min(...ls)+'–'+Math.max(...ls):'');
+  if(cur!==null)drawDlg()}
+
+let cur=null;
+function mItem(it,j){const fin=isFin(it);
+  return `<div class="mit${fin?' fin':''}"><div class="mt"><span>${MT[it.t]}${it.dur?' · '+it.dur+' min':''}</span>${it.dur?`<b class="cd" data-end="${mEnd(it)}" data-fl="${finL(it)}">${fin?finL(it):mmss(mLeft(it))}</b>`:''}<button class="btn x" data-del="${j}" aria-label="Quitar">×</button></div>
+   ${it.dur?(fin?`<button class="btn p" data-del="${j}">${it.t==='oral'?'Hecho':'Retirada'}</button>`:''):`<span class="lab">Minutos</span><div class="durs">${[10,15,20,30,40,50,60].map(m=>`<button class="c" data-dur="${j}:${m}" aria-label="${m} minutos">${m}</button>`).join('')}</div>`}</div>`}
+function drawDlg(){const r=S.rooms[cur],gn=r.o2==='GN';
+  $('mTitle').textContent='Hab. '+(r.label||'—');
+  $('mBody').innerHTML=`<button class="c" data-libre aria-pressed="${r.libre}">Cama libre</button>`+(r.libre?'':`
+   <h3>Oxigenoterapia pautada</h3>
+   <div class="g3">${Object.entries(DEV).map(([k,l])=>`<button class="c" data-o2="${k}" aria-pressed="${r.o2===k}">${l}</button>`).join('')}</div>
+   <div class="two"><label class="f">Flujo (l/min)<select id="fl"${r.o2?'':' disabled'}><option value="">—</option>${FLOWS.map(o=>`<option value="${o}"${r.fl===o?' selected':''}${gn&&flN(o)>6?' disabled':''}>${o} l/min</option>`).join('')}</select></label><div class="f">FiO₂ estimada<div class="fio">${fio(r)}</div></div></div>
+   <h3>Medicación</h3>
+   <div class="g3"><button class="btn" data-add="iv">+ IV</button><button class="btn" data-add="oral">+ Oral</button><button class="btn" data-add="aer">+ Aerosol</button></div>
+   ${r.mt.map(mItem).join('')}`)}
+function openDlg(i){cur=i;drawDlg();$('mdlg').classList.remove('hide')}
+function closeDlg(){cur=null;$('mdlg').classList.add('hide');draw()}
+
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function chime(){const a=audio();if(!a)return;const t0=a.currentTime+0.05;
+  [[0,1318.5],[0.45,1046.5]].forEach(([dt,f])=>[[1,1],[2.76,.35],[5.4,.15]].forEach(([k,g])=>{
+    const o=a.createOscillator(),v=a.createGain();o.type='sine';o.frequency.value=f*k;
+    v.gain.setValueAtTime(0.0001,t0+dt);v.gain.exponentialRampToValueAtTime(0.4*g,t0+dt+0.01);v.gain.exponentialRampToValueAtTime(0.0001,t0+dt+1.8);
+    o.connect(v);v.connect(a.destination);o.start(t0+dt);o.stop(t0+dt+1.9)}))}
+document.addEventListener('pointerdown',()=>audio(),{passive:true});
+
+let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('hide'),3500)}
+function ask(t,fn,ok){$('askT').textContent=t;$('askOk').textContent=ok||'Seguir';$('ask').classList.remove('hide');$('askOk').onclick=()=>{$('ask').classList.add('hide');fn()};$('askNo').onclick=()=>$('ask').classList.add('hide')}
+
+$('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openDlg(+b.dataset.i)};
+$('mClose').onclick=closeDlg;
+$('mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg'){closeDlg();return}
+  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-o2],[data-add],[data-dur],[data-del]');if(!t)return;
+  if(t.dataset.libre!==undefined){if(!r.libre&&r.mt.length)return ask('Esta habitación tiene medicación en curso. ¿Marcarla como libre y quitarla?',()=>{r.libre=true;r.mt=[];r.o2='';r.fl='';save();drawDlg()},'Marcar libre');r.libre=!r.libre;if(r.libre){r.o2='';r.fl=''}}
+  if(t.dataset.o2){r.o2=r.o2===t.dataset.o2?'':t.dataset.o2;if(!r.o2)r.fl=''}
+  if(t.dataset.add)r.mt.push({t:t.dataset.add,ini:0,dur:0});
+  if(t.dataset.dur){const[j,m]=t.dataset.dur.split(':').map(Number);Object.assign(r.mt[j],{dur:m,ini:Date.now(),rang:false})}
+  if(t.dataset.del!==undefined)r.mt.splice(+t.dataset.del,1);
+  save();drawDlg()});
+$('mdlg').addEventListener('change',e=>{if(e.target.id==='fl'&&cur!==null){S.rooms[cur].fl=e.target.value;save();drawDlg()}});
+
+$('numerar').onclick=()=>{const a=parseInt($('nDesde').value,10),z=parseInt($('nHasta').value,10);
+  if(isNaN(a)||isNaN(z)||z<a)return toast('Escribe el primer y el último número (el último mayor o igual).');
+  const n=z-a+1;if(n>40)return toast('Como máximo 40 habitaciones.');
+  const go=()=>{while(S.rooms.length<n)S.rooms.push({label:'',libre:false,o2:'',fl:'',mt:[]});S.rooms.length=n;S.rooms.forEach((r,i)=>r.label=String(a+i));save();draw();$('nDesde').value='';$('nHasta').value='';toast(`Habitaciones ${a} a ${z}.`)};
+  const used=S.rooms.filter(r=>r.mt.length||r.o2||r.libre).length;
+  if(used)return ask(`Hay ${used} habitación(es) con datos. Al numerar, los datos se quedan en la misma casilla con el número nuevo. ¿Seguir?`,go,'Numerar');go()};
+$('addRoom').onclick=()=>{const n=parseInt(S.rooms.at(-1)?.label,10);S.rooms.push({label:isNaN(n)?'':String(n+1),libre:false,o2:'',fl:'',mt:[]});save();draw()};
+$('delRoom').onclick=()=>{if(S.rooms.length>1){S.rooms.pop();save();draw()}};
+$('reset').onclick=()=>ask('Se quitarán todas las medicaciones y temporizadores. La oxigenoterapia se mantiene. ¿Seguir?',()=>{S.rooms.forEach(r=>r.mt=[]);save();draw()},'Reiniciar');
+$('clearAll').onclick=()=>ask('Se borrarán medicaciones, oxigenoterapia y camas libres. Los números de habitación se mantienen. ¿Seguir?',()=>{S.rooms.forEach(r=>Object.assign(r,{libre:false,o2:'',fl:'',mt:[]}));save();draw()},'Borrar');
+$('test').onclick=()=>chime();
+
+setInterval(()=>{let ch=false;
+  S.rooms.forEach(r=>r.mt.forEach(it=>{if(isFin(it)&&!it.rang){it.rang=true;ch=true;chime();try{navigator.vibrate?.([200,100,200])}catch(e){}}}));
+  if(ch){save();draw();return}
+  document.querySelectorAll('[data-end]').forEach(e=>{const l=+e.dataset.end-Date.now(),p=e.dataset.l?e.dataset.l+' ':'';e.textContent=p+(l<=0?e.dataset.fl:mmss(l))})},1000);
+
+draw();
+}
+</script>
+</body>
+</html>
