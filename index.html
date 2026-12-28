@@ -89,7 +89,7 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
   <div class="grid" id="grid"></div>
   <section class="av"><div><b>Avisos con el móvil bloqueado</b><span>Disponibles en la versión instalable: <a href="https://turnok.azshahadin.workers.dev/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">turnok.azshahadin.workers.dev</a></span></div></section>
   <p class="legend" id="legend">Toca una unidad para cambiarle el nombre, pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
-  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.4</p></footer>
+  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.5</p></footer>
 </main>
 <style>
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -235,7 +235,7 @@ const aSave=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}};
 if(!A.movil){A.movil=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');aSave()}
 let avKey=null,avSub=null,avOk=null,avT0=null,avTest=null,avBusy=false,avAgain=false;
 function avList(){const n=Date.now(),L=[];let nu=false;S.rooms.forEach(r=>r.mt.forEach(it=>{if(!it.id){it.id=Math.random().toString(36).slice(2,10);nu=true}}));if(nu)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  S.rooms.forEach(r=>r.mt.forEach(it=>{if(it.dur&&it.ini&&mEnd(it)>n-600000)L.push({id:it.id+'-'+it.ini,at:Math.round(mEnd(it)),txt:'Unidad '+(r.label||'sin nombre')+': revisar'})}));
+  S.rooms.forEach(r=>r.mt.forEach(it=>{if(it.dur&&it.ini&&mEnd(it)>n-600000)L.push({id:it.id+'-'+it.ini,at:Math.round(mEnd(it)),txt:(/^\d/.test(r.label)?'Unidad '+r.label:r.label||'Unidad sin nombre').slice(0,35)+' · '+MT[it.t]+': '+finL(it).toLowerCase()})}));
   if(avTest&&avTest.at>n-60000)L.push(avTest);return L.sort((a,b)=>b.at-a.at).slice(0,100)}
 function avSync(){if(!avSub)return;clearTimeout(avT0);avT0=setTimeout(avSend,150)}
 async function avSend(){clearTimeout(avT0);if(!avSub)return;if(avBusy){avAgain=true;return}avBusy=true;
