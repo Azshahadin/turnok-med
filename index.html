@@ -89,7 +89,7 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
   <div class="grid" id="grid"></div>
   <section class="av"><div><b>Avisos con el móvil bloqueado</b><span>Disponibles en la versión instalable: <a href="https://turnok.azshahadin.workers.dev/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">turnok.azshahadin.workers.dev</a></span></div></section>
   <p class="legend" id="legend">Toca una unidad para cambiarle el nombre, pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
-  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.6</p></footer>
+  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.7</p></footer>
 </main>
 <style>
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -136,7 +136,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}avSync
 
 const FLOWS=['S/P','0,5','1','1,5','2','2,5','3','3,5','4','4,5','5','5,5','6','7','8','9','10','11','12','13','14','15'];
 const flN=v=>parseFloat(String(v??'').replace(',','.'));
-const o2Tag=r=>r.libre||!r.fl?'':'O₂ '+r.fl+(r.fl==='S/P'?'':' l');
+const o2Tag=r=>r.libre||!r.fl?'':r.fl+(r.fl==='S/P'?'':' l');
 
 
 const MT={iv:'IV',aer:'Aerosol',oral:'Oral'},SH={iv:'IV',aer:'A',oral:'O'};
