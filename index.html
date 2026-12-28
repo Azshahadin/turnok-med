@@ -89,7 +89,7 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
   <div class="grid" id="grid"></div>
   <section class="av"><div><b>Avisos con el móvil bloqueado</b><span>Disponibles en la versión instalable: <a href="https://turnok.azshahadin.workers.dev/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">turnok.azshahadin.workers.dev</a></span></div></section>
   <p class="legend" id="legend">Toca una unidad para cambiarle el nombre, pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
-  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.3</p></footer>
+  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.4</p></footer>
 </main>
 <style>
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -164,8 +164,8 @@ function draw(){
 
 let cur=null;
 function mItem(it,j){const fin=isFin(it);
-  return `<div class="mit${fin?' fin':''}"><div class="mt"><span>${MT[it.t]}${it.dur?' · '+(it.at?'a las '+esc(it.at):it.dur+' min'):''}</span>${it.dur?`<b class="cd" data-end="${mEnd(it)}" data-fl="${finL(it)}">${fin?finL(it):mmss(mLeft(it))}</b>`:''}<button class="btn x" data-del="${j}" aria-label="Quitar">×</button></div>
-   ${it.dur?(fin?`<button class="btn p" data-del="${j}">${it.t==='oral'?'Hecho':'Retirada'}</button>`:''):`<span class="lab">Minutos</span><div class="durs">${[5,10,15,20,30,45].map(m=>`<button class="c" data-dur="${j}:${m}" aria-label="${m} minutos">${m}</button>`).join('')}<button class="c" data-more="${j}" aria-expanded="${more?.j===j}" aria-pressed="${more?.j===j}" aria-label="Más opciones de tiempo">+</button></div>${more?.j===j?`<button class="btn" data-dur="${j}:60">60 minutos</button><div class="two"><label class="f">Hora específica<input type="time" id="hmIn" value="${more.v}"></label><button class="btn p" data-at="${j}">Poner hora</button></div><span class="lab" id="hmTxt" aria-live="polite">${atTxt(more.v)}</span>`:''}`}</div>`}
+  return `<div class="mit${fin?' fin':''}"><div class="mt"><span>${MT[it.t]}${it.dur?' · '+(it.at?'a las '+esc(it.at):it.dur+' min'+(it.ext?' más':'')):''}</span>${it.dur?`<b class="cd" data-end="${mEnd(it)}" data-fl="${finL(it)}">${fin?finL(it):mmss(mLeft(it))}</b>`:''}<button class="btn x" data-del="${j}" aria-label="Quitar">×</button></div>
+   ${it.dur?(fin?`<button class="btn p" data-del="${j}">${it.t==='oral'?'Hecho':'Retirada'}</button><span class="lab">¿Necesita más tiempo?</span><div class="two">${[5,10].map(m=>`<button class="btn" data-ext="${j}:${m}" aria-label="Añadir ${m} minutos">+ ${m} min</button>`).join('')}</div>`:''):`<span class="lab">Minutos</span><div class="durs">${[5,10,15,20,30,45].map(m=>`<button class="c" data-dur="${j}:${m}" aria-label="${m} minutos">${m}</button>`).join('')}<button class="c" data-more="${j}" aria-expanded="${more?.j===j}" aria-pressed="${more?.j===j}" aria-label="Más opciones de tiempo">+</button></div>${more?.j===j?`<button class="btn" data-dur="${j}:60">60 minutos</button><div class="two"><label class="f">Hora específica<input type="time" id="hmIn" value="${more.v}"></label><button class="btn p" data-at="${j}">Poner hora</button></div><span class="lab" id="hmTxt" aria-live="polite">${atTxt(more.v)}</span>`:''}`}</div>`}
 function drawDlg(){const r=S.rooms[cur];
   $('mTitle').textContent='Unidad '+(r.label||'—');
   $('mBody').innerHTML=`<div class="two"><label class="f">Nombre de la unidad<input id="rn" autocomplete="off" value="${esc(r.label)}"></label><button class="c" data-libre aria-pressed="${r.libre}">Cama libre</button></div>`+(r.libre?'':`
@@ -198,11 +198,12 @@ function ask(t,fn,ok){$('askT').textContent=t;$('askOk').textContent=ok||'Seguir
 $('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openDlg(+b.dataset.i)};
 $('mClose').onclick=closeDlg;
 $('mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg'){closeDlg();return}
-  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-add],[data-dur],[data-del],[data-more],[data-at]');if(!t)return;
+  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-add],[data-dur],[data-del],[data-more],[data-at],[data-ext]');if(!t)return;
   if(t.dataset.libre!==undefined){if(!r.libre&&r.mt.length)return ask('Esta unidad tiene medicación en curso. ¿Marcarla como libre y quitarla?',()=>{r.libre=true;r.mt=[];r.fl='';save();drawDlg()},'Marcar libre');r.libre=!r.libre;if(r.libre)r.fl=''}
   if(t.dataset.add)r.mt.push({t:t.dataset.add,ini:0,dur:0});
   if(t.dataset.more){const j=+t.dataset.more;more=more?.j===j?null:{j,v:hm(new Date(Date.now()+3600000))};drawDlg();$('hmTxt')?.scrollIntoView({block:'center'});return}
   if(t.dataset.at){const d=nextAt($('hmIn').value);if(!d)return toast('Elige una hora.');const n=Date.now();Object.assign(r.mt[+t.dataset.at],{dur:(d-n)/60000,ini:n,at:hm(d),rang:false});more=null;toast(`Aviso ${dayW(d)} a las ${hm(d)}.`)}
+  if(t.dataset.ext){const[j,m]=t.dataset.ext.split(':').map(Number);Object.assign(r.mt[j],{dur:m,ini:Date.now(),at:'',ext:true,rang:false});toast(m+' minutos más desde ahora.')}
   if(t.dataset.dur||t.dataset.del!==undefined)more=null;
   if(t.dataset.dur){const[j,m]=t.dataset.dur.split(':').map(Number);Object.assign(r.mt[j],{dur:m,ini:Date.now(),rang:false})}
   if(t.dataset.del!==undefined)r.mt.splice(+t.dataset.del,1);
