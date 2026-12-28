@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TurnOK Temporizadores</title>
-<meta name="claude:search" content="Panel de habitaciones para la ronda de medicación de enfermería en el móvil. Cada habitación muestra la oxigenoterapia pautada y temporizadores de cuenta atrás para medicación IV, oral y aerosoles, con campanilla al terminar. Se numeran las habitaciones por rango y se marcan camas libres. Parecido a un tablero de temporizadores de planta.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="TurnOK Temp">
+<meta name="apple-mobile-web-app-title" content="TurnOk Tempo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0a6c74">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +40,6 @@ h1,h2{margin:0;line-height:1.1}
 </style>
 </head>
 <body>
-
 <style>
 header{background:var(--ac);color:light-dark(#fff,#062326);padding:14px 0 12px}
 header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -51,10 +49,9 @@ header small{display:block;font-size:13px;opacity:.85;font-weight:400;margin-top
 header .btn{background:transparent;color:inherit;border-color:currentColor}
 </style>
 <header><div class="wrap">
-  <h1><span class="brand">Turn<b>OK</b></span> Temporizadores<small id="sub">Sin habitaciones numeradas</small></h1>
+  <h1><span class="brand">Turn<b>OK</b></span> Temporizadores<small id="sub">Sin unidades numeradas</small></h1>
   <button class="btn" id="test">Probar sonido</button>
 </div></header>
-
 <style>
 .setup{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .setup summary{padding:12px 14px;font-weight:700;cursor:pointer;min-height:44px}
@@ -66,6 +63,7 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
 .room>span{font-size:13px;color:var(--mute)}
 .room.libre{opacity:.45;border-style:dashed}
 .room.fin{border-color:var(--al);background:var(--als)}
+.av{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}.av>div{flex:1 1 100%}.av b{display:block}.av span{font-size:13px;color:var(--mute)}.av.mal{border-color:var(--al);background:var(--als)}.av.mal span{color:var(--ink)}
 .credit{border-top:1px solid var(--line);margin:20px 0 0;padding:16px 0 8px;text-align:center;color:var(--mute);font-size:14px}
 .credit p{margin:0 0 6px}.credit b{color:var(--ink)}.credit .small{font-size:12px}
 .tg{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;align-self:flex-start;background:light-dark(#e3f0fb,#14283a);color:light-dark(#0c4a7a,#9ccbf0);border:1px solid light-dark(#9cc4e8,#2f5a80)}
@@ -74,10 +72,10 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
 </style>
 <main class="wrap">
   <details class="setup" id="setup">
-    <summary>Habitaciones</summary>
+    <summary>Configuración de Unidades</summary>
     <div class="num">
-      <label class="f">Desde<input id="nDesde" inputmode="numeric" autocomplete="off" placeholder="p. ej. 322"></label>
-      <label class="f">Hasta<input id="nHasta" inputmode="numeric" autocomplete="off" placeholder="p. ej. 337"></label>
+      <label class="f">Desde<input id="nDesde" inputmode="numeric" autocomplete="off" placeholder="p. ej. 1"></label>
+      <label class="f">Hasta<input id="nHasta" inputmode="numeric" autocomplete="off" placeholder="p. ej. 20"></label>
       <button class="btn p" id="numerar">Numerar</button>
     </div>
     <div class="rowb">
@@ -87,11 +85,12 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
       <button class="btn d" id="clearAll">Borrar todo</button>
     </div>
   </details>
+  <section class="av hide" id="av"><div><b id="avT"></b><span id="avS" role="status"></span></div><button class="btn p" id="avB">Activar avisos</button><button class="btn hide" id="avP">Probar</button><button class="btn hide" id="avX">Desactivar</button></section>
   <div class="grid" id="grid"></div>
-  <p class="legend" id="legend">Toca una habitación para cambiarle el nombre, pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
-  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p></footer>
+  <section class="av"><div><b>Avisos con el móvil bloqueado</b><span>Disponibles en la versión instalable: <a href="https://turnok.azshahadin.workers.dev/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">turnok.azshahadin.workers.dev</a></span></div></section>
+  <p class="legend" id="legend">Toca una unidad para cambiarle el nombre, pautar la oxigenoterapia y añadir medicación IV, oral (O) o aerosol (A) con sus minutos. Al terminar la cuenta atrás suena una campanilla y la tarjeta se pone roja. Para que suene, la app tiene que estar abierta en pantalla y el móvil sin modo silencio.</p>
+  <footer class="credit"><p><b>Eduardo Omerovic</b> · Enfermero</p><p class="small">Herramienta de apoyo para la ronda de enfermería. No sustituye la prescripción ni los registros oficiales.</p><p class="small">Versión 1.1</p></footer>
 </main>
-
 <style>
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
 .box{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -123,26 +122,34 @@ header .btn{background:transparent;color:inherit;border-color:currentColor}
   <div class="act"><button class="btn d" id="askOk">Seguir</button><button class="btn" id="askNo">Cancelar</button></div>
 </div></div>
 <div id="toast" class="hide" role="status"></div>
-
 <script>
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='turnok-med-v1';
-const fresh=()=>({rooms:Array.from({length:12},(_,i)=>({label:String(i+1),libre:false,o2:'',fl:'',mt:[]}))});
+const fresh=()=>({v:2,rooms:[]});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.rooms))S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Una sola vez: retira las 12 casillas que antes salían por defecto, si siguen sin datos */
+if(S.v!==2){if(S.rooms.length===12&&S.rooms.every((r,i)=>r.label===String(i+1)&&!r.libre&&!r.fl&&!r.mt.length))S.rooms=[];S.v=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}avSync()};
 
-const FLOWS=['0,5','1','1,5','2','2,5','3','3,5','4','4,5','5','5,5','6','7','8','9','10','11','12','13','14','15'];
+const FLOWS=['S/P','0,5','1','1,5','2','2,5','3','3,5','4','4,5','5','5,5','6','7','8','9','10','11','12','13','14','15'];
 const flN=v=>parseFloat(String(v??'').replace(',','.'));
-const o2Tag=r=>r.libre||!r.fl?'':'O₂ '+r.fl+' l';
+const o2Tag=r=>r.libre||!r.fl?'':'O₂ '+r.fl+(r.fl==='S/P'?'':' l');
 
 
 const MT={iv:'IV',aer:'Aerosol',oral:'Oral'},SH={iv:'IV',aer:'A',oral:'O'};
 const mEnd=it=>it.ini+it.dur*60000;
 const mLeft=it=>it.dur&&it.ini?mEnd(it)-Date.now():null;
-const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const p2=n=>String(n).padStart(2,'0');
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>3600?Math.floor(s/3600)+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60):Math.floor(s/60)+':'+p2(s%60)};
+const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+/* Próxima vez que el reloj marque esa hora: si hoy ya ha pasado, es mañana */
+function nextAt(v){const m=/^(\d\d):(\d\d)/.exec(v||'');if(!m)return null;const n=new Date(),d=new Date(n);d.setHours(+m[1],+m[2],0,0);if(d<=n)d.setDate(d.getDate()+1);return d}
+const dayW=d=>d.toDateString()===new Date().toDateString()?'hoy':'mañana';
+function atTxt(v){const d=nextAt(v);if(!d)return 'Elige una hora.';const t=Math.ceil((d-Date.now())/60000),h=Math.floor(t/60),m=t%60;return `Avisará ${dayW(d)} a las ${hm(d)} (dentro de ${[h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ')})`}
+let more=null;
 const isFin=it=>{const l=mLeft(it);return l!==null&&l<=0};
 const finL=it=>it.t==='oral'?'Listo':'Retirar';
 
@@ -150,23 +157,23 @@ function mTag(it){const fin=isFin(it);return `<em class="mtg${fin?' fin':''}"${i
 function draw(){
   const R=S.rooms.map((r,i)=>[r,i]).sort((a,b)=>(a[0].libre?1:0)-(b[0].libre?1:0));
   $('grid').innerHTML=R.map(([r,i])=>{const fin=r.mt.some(isFin),t=o2Tag(r);
-    return `<button class="room${r.libre?' libre':''}${fin&&!r.libre?' fin':''}" data-i="${i}" aria-label="Habitación ${esc(r.label)}"><b>${esc(r.label)||'—'}</b>${t?`<em class="tg">${esc(t)}</em>`:''}${r.libre?'<span>Libre</span>':r.mt.length?r.mt.map(mTag).join(''):'<span>Sin medicación</span>'}</button>`}).join('');
+    return `<button class="room${r.libre?' libre':''}${fin&&!r.libre?' fin':''}" data-i="${i}" aria-label="Unidad ${esc(r.label)}"><b>${esc(r.label)||'—'}</b>${t?`<em class="tg">${esc(t)}</em>`:''}${r.libre?'<span>Libre</span>':r.mt.length?r.mt.map(mTag).join(''):'<span>Sin medicación</span>'}</button>`}).join('')||'<p class="lab" style="grid-column:1/-1;margin:14px 0;text-align:center">Aún no hay unidades. Numéralas o añádelas una a una en «Configuración de Unidades».</p>';
   const ls=S.rooms.map(r=>parseInt(r.label,10)).filter(n=>!isNaN(n));
-  $('sub').textContent=S.rooms.length+' habitaciones'+(ls.length?' · '+Math.min(...ls)+'–'+Math.max(...ls):'');
-  if(cur!==null)drawDlg()}
+  $('sub').textContent=!S.rooms.length?'Sin unidades numeradas':S.rooms.length+(S.rooms.length===1?' unidad':' unidades')+(ls.length?' · '+Math.min(...ls)+'–'+Math.max(...ls):'');
+  if(cur!==null&&document.activeElement?.id!=='hmIn')drawDlg()}
 
 let cur=null;
 function mItem(it,j){const fin=isFin(it);
-  return `<div class="mit${fin?' fin':''}"><div class="mt"><span>${MT[it.t]}${it.dur?' · '+it.dur+' min':''}</span>${it.dur?`<b class="cd" data-end="${mEnd(it)}" data-fl="${finL(it)}">${fin?finL(it):mmss(mLeft(it))}</b>`:''}<button class="btn x" data-del="${j}" aria-label="Quitar">×</button></div>
-   ${it.dur?(fin?`<button class="btn p" data-del="${j}">${it.t==='oral'?'Hecho':'Retirada'}</button>`:''):`<span class="lab">Minutos</span><div class="durs">${[10,15,20,30,40,50,60].map(m=>`<button class="c" data-dur="${j}:${m}" aria-label="${m} minutos">${m}</button>`).join('')}</div>`}</div>`}
+  return `<div class="mit${fin?' fin':''}"><div class="mt"><span>${MT[it.t]}${it.dur?' · '+(it.at?'a las '+esc(it.at):it.dur+' min'):''}</span>${it.dur?`<b class="cd" data-end="${mEnd(it)}" data-fl="${finL(it)}">${fin?finL(it):mmss(mLeft(it))}</b>`:''}<button class="btn x" data-del="${j}" aria-label="Quitar">×</button></div>
+   ${it.dur?(fin?`<button class="btn p" data-del="${j}">${it.t==='oral'?'Hecho':'Retirada'}</button>`:''):`<span class="lab">Minutos</span><div class="durs">${[5,10,15,20,30,45].map(m=>`<button class="c" data-dur="${j}:${m}" aria-label="${m} minutos">${m}</button>`).join('')}<button class="c" data-more="${j}" aria-expanded="${more?.j===j}" aria-pressed="${more?.j===j}" aria-label="Más opciones de tiempo">+</button></div>${more?.j===j?`<button class="btn" data-dur="${j}:60">60 minutos</button><div class="two"><label class="f">Hora específica<input type="time" id="hmIn" value="${more.v}"></label><button class="btn p" data-at="${j}">Poner hora</button></div><span class="lab" id="hmTxt" aria-live="polite">${atTxt(more.v)}</span>`:''}`}</div>`}
 function drawDlg(){const r=S.rooms[cur];
-  $('mTitle').textContent='Hab. '+(r.label||'—');
-  $('mBody').innerHTML=`<div class="two"><label class="f">Nombre de la habitación<input id="rn" autocomplete="off" value="${esc(r.label)}"></label><button class="c" data-libre aria-pressed="${r.libre}">Cama libre</button></div>`+(r.libre?'':`
-   <label class="f">Oxigenoterapia pautada (flujo)<select id="fl"><option value="">Sin oxígeno</option>${FLOWS.map(o=>`<option value="${o}"${r.fl===o?' selected':''}>${o} l/min</option>`).join('')}</select></label>
+  $('mTitle').textContent='Unidad '+(r.label||'—');
+  $('mBody').innerHTML=`<div class="two"><label class="f">Nombre de la unidad<input id="rn" autocomplete="off" value="${esc(r.label)}"></label><button class="c" data-libre aria-pressed="${r.libre}">Cama libre</button></div>`+(r.libre?'':`
+   <label class="f">Oxigenoterapia pautada (flujo)<select id="fl"><option value="">Sin oxígeno</option>${FLOWS.map(o=>`<option value="${o}"${r.fl===o?' selected':''}>${o==='S/P'?'S/P (si precisa)':o+' l/min'}</option>`).join('')}</select></label>
    <h3>Medicación</h3>
    <div class="g3"><button class="btn" data-add="iv">+ IV</button><button class="btn" data-add="oral">+ Oral</button><button class="btn" data-add="aer">+ Aerosol</button></div>
    ${r.mt.map(mItem).join('')}`)}
-function openDlg(i){cur=i;drawDlg();$('mdlg').classList.remove('hide')}
+function openDlg(i){cur=i;more=null;drawDlg();$('mdlg').classList.remove('hide')}
 function closeDlg(){cur=null;$('mdlg').classList.add('hide');draw()}
 
 /* Campanilla: se genera un WAV y se reproduce con <audio>, que en iPhone suena aunque Web Audio quede silenciado */
@@ -191,25 +198,28 @@ function ask(t,fn,ok){$('askT').textContent=t;$('askOk').textContent=ok||'Seguir
 $('grid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openDlg(+b.dataset.i)};
 $('mClose').onclick=closeDlg;
 $('mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg'){closeDlg();return}
-  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-add],[data-dur],[data-del]');if(!t)return;
-  if(t.dataset.libre!==undefined){if(!r.libre&&r.mt.length)return ask('Esta habitación tiene medicación en curso. ¿Marcarla como libre y quitarla?',()=>{r.libre=true;r.mt=[];r.fl='';save();drawDlg()},'Marcar libre');r.libre=!r.libre;if(r.libre)r.fl=''}
+  if(cur===null)return;const r=S.rooms[cur],t=e.target.closest('[data-libre],[data-add],[data-dur],[data-del],[data-more],[data-at]');if(!t)return;
+  if(t.dataset.libre!==undefined){if(!r.libre&&r.mt.length)return ask('Esta unidad tiene medicación en curso. ¿Marcarla como libre y quitarla?',()=>{r.libre=true;r.mt=[];r.fl='';save();drawDlg()},'Marcar libre');r.libre=!r.libre;if(r.libre)r.fl=''}
   if(t.dataset.add)r.mt.push({t:t.dataset.add,ini:0,dur:0});
+  if(t.dataset.more){const j=+t.dataset.more;more=more?.j===j?null:{j,v:hm(new Date(Date.now()+3600000))};drawDlg();$('hmTxt')?.scrollIntoView({block:'center'});return}
+  if(t.dataset.at){const d=nextAt($('hmIn').value);if(!d)return toast('Elige una hora.');const n=Date.now();Object.assign(r.mt[+t.dataset.at],{dur:(d-n)/60000,ini:n,at:hm(d),rang:false});more=null;toast(`Aviso ${dayW(d)} a las ${hm(d)}.`)}
+  if(t.dataset.dur||t.dataset.del!==undefined)more=null;
   if(t.dataset.dur){const[j,m]=t.dataset.dur.split(':').map(Number);Object.assign(r.mt[j],{dur:m,ini:Date.now(),rang:false})}
   if(t.dataset.del!==undefined)r.mt.splice(+t.dataset.del,1);
   save();drawDlg()});
 $('mdlg').addEventListener('change',e=>{if(e.target.id==='fl'&&cur!==null){S.rooms[cur].fl=e.target.value;save()}});
-$('mdlg').addEventListener('input',e=>{if(e.target.id==='rn'&&cur!==null){S.rooms[cur].label=e.target.value.trim();$('mTitle').textContent='Hab. '+(S.rooms[cur].label||'—');save()}});
+$('mdlg').addEventListener('input',e=>{if(e.target.id==='hmIn'&&more){more.v=e.target.value;$('hmTxt').textContent=atTxt(more.v);return}if(e.target.id==='rn'&&cur!==null){S.rooms[cur].label=e.target.value.trim();$('mTitle').textContent='Unidad '+(S.rooms[cur].label||'—');save()}});
 
 $('numerar').onclick=()=>{const a=parseInt($('nDesde').value,10),z=parseInt($('nHasta').value,10);
   if(isNaN(a)||isNaN(z)||z<a)return toast('Escribe el primer y el último número (el último mayor o igual).');
-  const n=z-a+1;if(n>40)return toast('Como máximo 40 habitaciones.');
-  const go=()=>{while(S.rooms.length<n)S.rooms.push({label:'',libre:false,o2:'',fl:'',mt:[]});S.rooms.length=n;S.rooms.forEach((r,i)=>r.label=String(a+i));save();draw();$('nDesde').value='';$('nHasta').value='';toast(`Habitaciones ${a} a ${z}.`)};
+  const n=z-a+1;if(n>40)return toast('Como máximo 40 unidades.');
+  const go=()=>{while(S.rooms.length<n)S.rooms.push({label:'',libre:false,o2:'',fl:'',mt:[]});S.rooms.length=n;S.rooms.forEach((r,i)=>r.label=String(a+i));save();draw();$('nDesde').value='';$('nHasta').value='';toast(`Unidades ${a} a ${z}.`)};
   const used=S.rooms.filter(r=>r.mt.length||r.fl||r.libre).length;
-  if(used)return ask(`Hay ${used} habitación(es) con datos. Al numerar, los datos se quedan en la misma casilla con el número nuevo. ¿Seguir?`,go,'Numerar');go()};
-$('addRoom').onclick=()=>{const n=parseInt(S.rooms.at(-1)?.label,10);S.rooms.push({label:isNaN(n)?'':String(n+1),libre:false,o2:'',fl:'',mt:[]});save();draw()};
-$('delRoom').onclick=()=>{if(S.rooms.length>1){S.rooms.pop();save();draw()}};
-$('reset').onclick=()=>ask('Se quitarán todas las medicaciones y temporizadores. La oxigenoterapia se mantiene. ¿Seguir?',()=>{S.rooms.forEach(r=>r.mt=[]);save();draw()},'Reiniciar');
-$('clearAll').onclick=()=>ask('Se borrarán medicaciones, oxigenoterapia y camas libres. Los números de habitación se mantienen. ¿Seguir?',()=>{S.rooms.forEach(r=>Object.assign(r,{libre:false,o2:'',fl:'',mt:[]}));save();draw()},'Borrar');
+  if(used)return ask(`Hay ${used} unidad(es) con datos. Al numerar, los datos se quedan en la misma casilla con el número nuevo. ¿Desea continuar?`,go,'Numerar');go()};
+$('addRoom').onclick=()=>{const n=parseInt(S.rooms.at(-1)?.label,10);S.rooms.push({label:!S.rooms.length?'1':isNaN(n)?'':String(n+1),libre:false,o2:'',fl:'',mt:[]});save();draw()};
+$('delRoom').onclick=()=>{if(S.rooms.length){S.rooms.pop();save();draw()}};
+$('reset').onclick=()=>ask('Se quitarán todas las medicaciones y temporizadores. La oxigenoterapia se mantiene. ¿Desea continuar?',()=>{S.rooms.forEach(r=>r.mt=[]);save();draw()},'Reiniciar');
+$('clearAll').onclick=()=>{if(!S.rooms.length)return toast('No hay unidades que borrar.');ask('Se borrarán todas las unidades con su medicación, temporizadores y oxigenoterapia. No se puede deshacer. ¿Desea continuar?',()=>{S.rooms=[];save();draw();$('setup').open=true},'Borrar todo')};
 $('test').onclick=()=>chime();
 
 setInterval(()=>{let ch=false;
@@ -217,7 +227,40 @@ setInterval(()=>{let ch=false;
   if(ch){save();draw();return}
   document.querySelectorAll('[data-end]').forEach(e=>{const l=+e.dataset.end-Date.now(),p=e.dataset.l?e.dataset.l+' ':'';e.textContent=p+(l<=0?e.dataset.fl:mmss(l))})},1000);
 
+
+/* Avisos con el móvil bloqueado. Solo aparecen si la página se sirve con su servidor (Cloudflare) */
+const AK='turnok-avisos-v1';let A={};try{A=JSON.parse(localStorage.getItem(AK))||{}}catch(e){}
+const aSave=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}};
+if(!A.movil){A.movil=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');aSave()}
+let avKey=null,avSub=null,avOk=null,avT0=null,avTest=null,avBusy=false,avAgain=false;
+function avList(){const n=Date.now(),L=[];let nu=false;S.rooms.forEach(r=>r.mt.forEach(it=>{if(!it.id){it.id=Math.random().toString(36).slice(2,10);nu=true}}));if(nu)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  S.rooms.forEach(r=>r.mt.forEach(it=>{if(it.dur&&it.ini&&mEnd(it)>n-600000)L.push({id:it.id+'-'+it.ini,at:Math.round(mEnd(it)),txt:'Unidad '+(r.label||'sin nombre')+': revisar'})}));
+  if(avTest&&avTest.at>n-60000)L.push(avTest);return L.sort((a,b)=>b.at-a.at).slice(0,100)}
+function avSync(){if(!avSub)return;clearTimeout(avT0);avT0=setTimeout(avSend,150)}
+async function avSend(){clearTimeout(avT0);if(!avSub)return;if(avBusy){avAgain=true;return}avBusy=true;
+  try{const q=await fetch('api/avisos',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({movil:A.movil,sub:avSub.toJSON(),ahora:Date.now(),lista:avList()})});avOk=q.ok}catch(e){avOk=false}
+  avBusy=false;avDraw();if(avAgain){avAgain=false;avSend()}else if(!avOk)avT0=setTimeout(avSend,10000)}
+function avDraw(){const can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,no=can&&Notification.permission==='denied',on=!!avSub;
+  $('av').classList.toggle('hide',!avKey);$('av').classList.toggle('mal',on&&avOk===false);
+  $('avB').classList.toggle('hide',!can||no||on);$('avP').classList.toggle('hide',!on);$('avX').classList.toggle('hide',!on);
+  $('avT').textContent=on?(avOk===false?'Avisos sin actualizar':'Avisos activados'):'Avisos con el móvil bloqueado';
+  $('avS').textContent=!can?'En iPhone, añade TurnOK a la pantalla de inicio y ábrelo desde su icono para poder activarlos.':no?'Están bloqueados. Permítelos en los ajustes de notificaciones del móvil.':!on?'Recibe un aviso al terminar cada temporizador, aunque la app esté cerrada.':avOk===false?'No hay conexión con el servidor. Los últimos cambios no avisarán con el móvil bloqueado. Reintentando…':'Llegarán aunque la app esté cerrada. Necesitan internet.'}
+const avBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function avSubscribe(){const g=await navigator.serviceWorker.ready;let s=await g.pushManager.getSubscription();
+  if(s&&A.clave!==avKey){await s.unsubscribe();s=null}
+  if(!s)s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:avBytes(avKey)});
+  A.clave=avKey;A.on=true;aSave();avSub=s;await avSend()}
+$('avB').onclick=async()=>{try{if(await Notification.requestPermission()!=='granted'){avDraw();return}await avSubscribe();if(avOk)toast('Avisos activados.')}catch(e){toast('No se han podido activar los avisos. Inténtalo de nuevo.')}avDraw()};
+$('avP').onclick=async()=>{avTest={id:'prueba-'+Date.now(),at:Date.now()+15000,txt:'Prueba de TurnOK'};await avSend();toast(avOk?'Bloquea el móvil: el aviso llega en unos 15 segundos.':'Sin conexión con el servidor.')};
+$('avX').onclick=()=>ask('Dejarás de recibir avisos con el móvil bloqueado. ¿Desea continuar?',async()=>{const s=avSub;avSub=null;A.on=false;aSave();clearTimeout(avT0);
+  try{await fetch('api/avisos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({movil:A.movil,sub:null,ahora:Date.now(),lista:[]})})}catch(e){}try{await s.unsubscribe()}catch(e){}avDraw()},'Desactivar');
+async function avInit(){try{const q=await fetch('api/clave',{cache:'no-store'});if(!q.ok)throw 0;avKey=(await q.json()).clave}catch(e){avKey=A.clave||null}
+  if(!avKey)return;try{if('serviceWorker'in navigator){await navigator.serviceWorker.register('sw.js');if(A.on&&window.PushManager&&Notification.permission==='granted')await avSubscribe()}}catch(e){}avDraw()}
+window.addEventListener('online',avSync);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)avSend();else avSync()});
+
 draw();
+if(!S.rooms.length)$('setup').open=true;
 }
 </script>
 </body>
